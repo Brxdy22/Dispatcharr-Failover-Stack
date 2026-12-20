@@ -16,7 +16,7 @@ This repo holds only instructions and examples. Each project is installed from i
 
 | Dispatcharr | M3U Failover | Failover Manager | Gluetun AutoSwitch |
 |---|---|---|---|
-| 0.34.1 | 1.5 | 1.6.0.2 | 1.8.5.1 |
+| 0.34.1 | 1.5 | 1.6.0.2 | 1.9 |
 
 ## What needs what
 
