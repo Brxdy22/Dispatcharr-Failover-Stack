@@ -16,7 +16,7 @@ This repo holds only instructions and examples. Each project is installed from i
 
 | Dispatcharr | M3U Failover | Failover Manager | Gluetun AutoSwitch |
 |---|---|---|---|
-| 0.34.1 | 1.5.1 | 1.6.0.2 | 1.9.7 |
+| 0.34.1 | 1.6 | 1.6.0.2 | 1.10 |
 
 ## What needs what
 
@@ -81,6 +81,19 @@ Channel and VOD assignments are kept, because Xtream Codes streams are matched b
 
 Restarting Gluetun recreates its network, so restart Dispatcharr and M3U Failover after it: `docker compose up -d`.
 
+### 5. Second tunnel (optional)
+
+Gives chosen M3U accounts their own VPN exit, so a move for them does not cut the others. Needs M3U Failover 1.6 and Gluetun AutoSwitch 1.10.
+
+1. Create a second WireGuard key at your VPN provider. Never reuse the first.
+2. Fill in `gluetun-b.env` from [`gluetun-b.env.example`](gluetun-b.env.example) and `egress.env` from [`egress.env.example`](egress.env.example). Keep both private (`chmod 600`).
+3. Add the `gluetun-b` service from [`docker-compose.second-tunnel.example.yml`](docker-compose.second-tunnel.example.yml). Pick a free fixed IP on a Docker network that Dispatcharr's Gluetun is also on. Publish no ports.
+4. Start it alone: `docker compose up -d --no-deps gluetun-b`.
+5. Add `egress = http://<gluetun-b-ip>:8888` to the account's section in `upstreams.conf`, give M3U Failover the `egress.env` file, and recreate it with `--no-deps` (this drops current streams).
+6. Fill in AutoSwitch's four **Second tunnel** settings.
+
+If `gluetun-b` is down, its accounts fail. They never fall back to the main exit. Posters and HLS redirects still use the main tunnel.
+
 ## Check it all works
 
 ```sh
@@ -100,7 +113,7 @@ docker exec m3u-failover python /app/failover.py --status
 
 ## Security
 
-- Keep `upstreams.conf`, the Gluetun auth file and your WireGuard key out of Git.
+- Keep `upstreams.conf`, `gluetun-b.env`, `egress.env`, the Gluetun auth file and your WireGuard key out of Git.
 - M3U Failover has no login, so keep it on `127.0.0.1`.
 - Don't publish Gluetun's control server port unless you need it.
 

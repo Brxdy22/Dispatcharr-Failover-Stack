@@ -1,0 +1,44 @@
+# Second tunnel: merge into the compose file from docker-compose.example.yml.
+# Only the proxy (8888) and control server (8000) are used, over a private Docker network.
+# Never publish ports here, and put no other container in this network namespace.
+services:
+  gluetun:
+    networks:
+      - tunnels
+
+  gluetun-b:
+    image: qmcgaw/gluetun:latest      # pin a version or digest
+    container_name: gluetun-b
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    volumes:
+      - ./gluetun-b:/gluetun
+    networks:
+      tunnels:
+        ipv4_address: 172.30.0.10
+    restart: unless-stopped
+    env_file:
+      - ./gluetun-b.env
+      - ./egress.env
+    environment:
+      - VPN_SERVICE_PROVIDER=mullvad
+      - VPN_TYPE=wireguard
+      - SERVER_COUNTRIES=<Country>
+      - HTTP_CONTROL_SERVER_ADDRESS=:8000
+      - HTTPPROXY=on
+      - HTTPPROXY_LISTENING_ADDRESS=:8888
+      - FIREWALL_INPUT_PORTS=8000,8888
+      - FIREWALL_OUTBOUND_SUBNETS=<192.168.1.0/24>,172.30.0.0/24
+      - TZ=<Your/Timezone>
+
+  m3u-failover:
+    env_file:
+      - ./egress.env
+
+networks:
+  tunnels:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

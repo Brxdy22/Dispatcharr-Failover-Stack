@@ -3,3 +3,4 @@
 upstreams.conf
 config.toml
 vod_canaries.json
+*.env
